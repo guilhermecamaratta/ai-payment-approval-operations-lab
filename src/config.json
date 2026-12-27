@@ -1,0 +1,44 @@
+{
+  "kind": "payments",
+  "slug": "ai-payment-approval-operations-lab",
+  "title": "AI Payment Approval Operations Lab",
+  "shortName": "Approval Lab",
+  "industry": "Payment operations",
+  "port": 4412,
+  "kicker": "PAYMENT OPERATIONS / SYNTHETIC AUTHORIZATION DATA",
+  "heading": "Every decline deserves context.",
+  "subheading": "Diagnose authorization patterns, model bounded recovery and give every signal an accountable owner.",
+  "prompts": [
+    "What does the synthetic approval data show?",
+    "What could explain the weaker merchant segment?",
+    "How would a 40% coverage and 30% effectiveness scenario behave?"
+  ],
+  "features": [
+    "Deterministically generated merchant/channel authorization cube",
+    "Merchant and channel filters with ratios of totals",
+    "Approval trend and decline-reason diagnostics",
+    "Prevention scenario with a fixed attempt denominator",
+    "Monitoring workflow and tool-assisted AI analyst"
+  ],
+  "description": "Personal product case study: synthetic payment-approval diagnostics, merchant segmentation, recovery scenario modeling, monitoring workflows and a bounded AI analyst.",
+  "accent": "#2879cc",
+  "problem": "How can a product operations team isolate an authorization decline pattern without mistaking a correlation for a verified root cause?",
+  "decision": "Segment the decline pattern, investigate card-status evidence and test a narrowly scoped prevention intervention.",
+  "assumptions": [
+    "Six generated monthly periods, five fictional merchants and two channels",
+    "Every attempt has exactly one synthetic outcome",
+    "Coverage and prevention effectiveness are scenario assumptions; new retries are excluded"
+  ],
+  "guardrails": [
+    "Never weaken risk controls to improve an approval metric.",
+    "Distinguish attempt counts from amount-weighted approval.",
+    "A detected change is a signal, not a causal diagnosis or a policy authorization."
+  ],
+  "workflow": [
+    "Detect a synthetic approval signal.",
+    "Assign an accountable operations owner.",
+    "Document investigation evidence.",
+    "Review an action and monitor its outcome."
+  ],
+  "repo": "https://github.com/guilhermecamaratta/ai-payment-approval-operations-lab"
+}
