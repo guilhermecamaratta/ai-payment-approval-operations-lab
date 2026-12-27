@@ -1,166 +1,156 @@
 # AI Payment Approval Operations Lab
 
-**[Open the live demo](https://guilhermecamaratta.github.io/ai-payment-approval-operations-lab/)** · **[Download the presentation (PDF)](https://github.com/guilhermecamaratta/ai-payment-approval-operations-lab/raw/refs/heads/main/docs/presentation.pdf)** · [Platform screenshots](#platform-in-action) · [AI agent architecture](#the-ai-agent) · [Run locally](#run-locally)
+**[Open the live app](https://guilhermecamaratta.github.io/ai-payment-approval-operations-lab/)** | **[Download the presentation (PDF)](https://github.com/guilhermecamaratta/ai-payment-approval-operations-lab/raw/refs/heads/main/docs/presentation.pdf)** | [Screenshots](#screenshots) | [AI analyst](#the-ai-analyst) | [Run locally](#run-locally)
 
-An **independent personal Product case study** combining a business problem, a testable recommendation, interactive decision models and a working **read-only AI analyst**.
+![The first slide of the presentation](docs/screenshots/presentation.jpg)
 
-**Developed independently by Guilherme Camaratta**, including product strategy, UX, **frontend and backend**, synthetic data generation, deterministic models, AI tool orchestration and documentation.
+A personal product study by **Guilherme Camaratta**. It takes one business problem from diagnosis to a decision, with an interactive presentation, working calculators, a product prototype and an AI analyst that can only read and calculate.
 
-> **Educational study only.** Every dataset, organization, entity and operational scenario in this repository is fictional or programmatically generated. There is no affiliation with a real organization, no real customer data and no claim of measured commercial impact.
+> **Educational study.** All data is synthetic. All companies, people and situations are fictional. There is no link to any real organization, and no commercial result is claimed.
 
-![Presentation-first platform](docs/screenshots/presentation.jpg)
+## The question
 
-## Try it online
+A payment operation sees its approval rate fall. Which merchant explains the change, why, and what can be done without accepting more risk?
 
-**[Open the platform](https://guilhermecamaratta.github.io/ai-payment-approval-operations-lab/)** — no login, password, registration or API key is required. Try the presentation controls, Explore views, filters, decision models, workflow prototype and guided analyst.
+**The recommendation:** Fix the change at one merchant first, then refresh saved cards and choose a better day for automatic charges. Risk rules do not change to improve the rate.
 
-The public site is a **static, credential-free demonstration** hosted on GitHub Pages. Guided analysis runs entirely in the browser, with synthetic data and no AI provider calls. It is labeled as deterministic. The optional model-backed agent remains in the separate local Node.js backend; it is not exposed by the public deployment.
+## What is in the app
 
-## The product problem
+The app is open to everyone. No login, password or key is needed.
 
-How can a product operations team isolate an authorization decline pattern without mistaking a correlation for a verified root cause?
+- **Present:** 12 slides on a light canvas, with notes, sources, index and timing.
+- **Explore:** each slide with its conclusion, points and sources.
+- **Approval lab:** operation overview, segment explorer, prevention scenario and project comparison.
+- **Monitoring:** weekly control charts with a replay date, an alert board and a case to follow from detection to lesson.
+- **Appendix:** data, terms, assumptions and test rules.
+- **Ask the analyst:** a side panel, available on every page.
 
-**Proposed direction:** Segment the decline pattern, investigate card-status evidence and test a narrowly scoped prevention intervention.
+## Screenshots
 
-The recommendation is a hypothesis to test, not a record of an executed business initiative.
+### The main case
 
-## Platform structure
+One merchant with an old gap, a break in week 31 and a partial recovery.
 
-The interface is organized around **Present, Explore, Decision Lab, Feature Prototype or Monitoring, AI Analyst and Appendix**. Present mode uses a 16:9 slide canvas, previous/next controls, keyboard navigation, speaker notes, a slide index, sources and fullscreen. Explore provides the argument and detailed metrics; the lab and workflow remain interactive. The presentation PDF matches the on-screen slide deck.
+![The main case](docs/screenshots/diagnosis.jpg)
+
+### Explore
+
+The argument by section, with sources.
+
+![Explore](docs/screenshots/overview.jpg)
+
+### Segment explorer
+
+Choose a merchant, a period or one cell to filter the reasons and the values.
+
+![Segment explorer](docs/screenshots/decision-lab.jpg)
+
+### Monitoring
+
+Move the replay date to see only what was known at that moment, then follow the case.
+
+![Monitoring](docs/screenshots/workflow.jpg)
+
+### AI analyst
+
+This screenshot shows guided mode, which does not call an AI model.
+
+![The analyst with an answer and its evidence](docs/screenshots/ai-analyst.jpg)
 
 ## What I built
 
-- Deterministically generated merchant/channel authorization cube
-- Merchant and channel filters with ratios of totals
-- Approval trend and decline-reason diagnostics
-- Prevention scenario with a fixed attempt denominator
-- Monitoring workflow and tool-assisted AI analyst
-- A complete English interface, reproducible local runtime, tests and a downloadable presentation.
-- A presentation-first layout with neutral text branding, a distinct palette and system typography.
+I worked alone on the product strategy, the interface, the frontend, the backend, the data generator, the models, the tests and the documentation.
 
-## Platform in action
+- Synthetic payment attempts for six merchants over 52 weeks, with a planted break and a partial recovery
+- Approval by count and by value, with declines split by reason
+- Control limits built from each merchant's own first 24 weeks
+- A prevention scenario that never adds attempts
+- Six projects ranked by impact and effort, with no double counting
 
-### Dashboard and diagnosis
+## The AI analyst
 
-![Dashboard and synthetic metrics](docs/screenshots/overview.jpg)
+The analyst has five tools. None of them can change anything.
 
-Metrics are computed from [generated fixtures](src/data.js). The dashboard presents a synthetic observation, not evidence about a real company.
+| Tool                   | What it returns                                          | Type      |
+| ---------------------- | -------------------------------------------------------- | --------- |
+| `get_approval_summary` | Approval and declines, for all merchants or one          | Read      |
+| `explain_merchant_d`   | Card-details declines before, during and after the break | Read      |
+| `simulate_prevention`  | Approval if part of the declines were prevented          | Calculate |
+| `get_weekly_signals`   | The monitoring board at the close of a week              | Read      |
+| `rank_projects`        | The action plan and its inputs                           | Read      |
 
-### Interactive decision lab
+There are two modes, and the app always shows which one is active.
 
-![Decision lab and adjustable assumptions](docs/screenshots/decision-lab.jpg)
+|                       | Guided analyst                                   | Live AI analyst                                              |
+| --------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| Where                 | The public site, and the local app without a key | Only on your own computer                                    |
+| Who picks the tool    | Fixed keyword rules                              | A language model, through the OpenAI API                     |
+| Who writes the answer | A text template                                  | The language model                                           |
+| Network               | None                                             | Calls the provider with your own key                         |
+| Limits                | One question at a time                           | Four rounds of tools, a timeout and 12 questions per session |
 
-Change coverage and effectiveness assumptions, inspect the calculations and export the resulting scenario. The model separates observed fixture values from assumed effects.
-
-### Product workflow
-
-![Working product workflow](docs/screenshots/workflow.jpg)
-
-Detect a synthetic approval signal. Assign an accountable operations owner. Document investigation evidence. Review an action and monitor its outcome. All actions are local simulations; no messages, payments, rewards or contract changes are executed.
-
-### AI analyst and evidence
-
-![Analyst workspace with read-only tool evidence](docs/screenshots/ai-analyst.jpg)
-
-The screenshot shows **guided demo mode**, which runs without credentials and is clearly labeled as deterministic. The same interface supports the real AI tool-calling backend when the operator supplies their own server-side API configuration.
-
-## The AI agent
-
-The backend implements a bounded **OpenAI API tool-calling analyst** in [server/agent.mjs](server/agent.mjs). It has two allowlisted tools:
-
-| Tool               | Role                                                                        | Authority      |
-| ------------------ | --------------------------------------------------------------------------- | -------------- |
-| `get_case_summary` | Retrieve aggregate metrics and breakdowns from the generated study dataset. | Read only      |
-| `compare_scenario` | Recalculate a scenario with validated percentage assumptions.               | Calculate only |
-
-The model selects tools, the server validates every call, deterministic functions calculate the result, and the model turns those results into an explanation. The interface exposes **tool names and results as evidence**, not hidden model reasoning.
+Both modes use the same tools and the same argument checks. Every answer shows the tools that ran and their results. The live mode was tested with simulated provider responses, not with a real key.
 
 ```mermaid
 flowchart LR
-    Q[Study question] --> G[Local request gate]
-    G --> A[Bounded AI analyst]
-    A --> T[Allowlisted read-only tools]
-    T --> D[Synthetic fixtures + deterministic models]
-    D --> A
-    A --> R[Explanation + tool evidence]
-    R --> H[Human judgment]
+    Q[Question] --> G[Guided rules<br/>public site]
+    Q --> L[Language model<br/>optional, local]
+    G --> T[Five read-only tools]
+    L --> T
+    T --> D[Synthetic data and models]
+    T --> A[Answer and evidence]
+    A --> H[A person decides]
 ```
 
-The agent cannot browse, run arbitrary code, read arbitrary files, send messages, execute transactions, change contracts or modify business systems. It has no access to private data. Its scope controls reduce risk; they are not a guarantee against every model error. Validate its conclusions against the tool results.
+## Main assumptions
 
-**Two honest operating modes:**
+- Six fictional merchants, 52 weeks, 594,472 generated attempts
+- Three decline reasons: card details, available balance and risk checks
+- 6% contribution on recovered purchases and $6,000 per sprint
+- Recovery rates from 8% to 75%, one for each project
 
-- **Guided demo:** no API key and no model call. A deterministic study companion explains predefined calculations and guardrails. It is not presented as generated AI output.
-- **Live AI:** the backend calls the OpenAI Chat Completions API with function tools, a four-round limit, a provider timeout and a local twelve-request session budget. The model is selected by the operator. Actual availability and billing depend on that account.
+What to keep in mind:
 
-Queries use the full synthetic study dataset. Dashboard filters are not automatically passed to the analyst. User questions and synthetic aggregates are sent to the configured provider in live mode; do not enter sensitive information.
+- A declined attempt is not a lost sale. Some people try again and succeed.
+- The data shows when and where something changed. It does not show why.
+- A stable problem never raises a change alert, so the board also shows the largest declined value.
 
-Live provider calls were **not exercised with a production credential** for this release. Tool orchestration and provider-error handling are verified with mocked responses.
-
-## Model assumptions and decision boundaries
-
-- Six generated monthly periods, five fictional merchants and two channels
-- Every attempt has exactly one synthetic outcome
-- Coverage and prevention effectiveness are scenario assumptions; new retries are excluded
-
-- Never weaken risk controls to improve an approval metric.
-- Distinguish attempt counts from amount-weighted approval.
-- A detected change is a signal, not a causal diagnosis or a policy authorization.
-
-See [methodology](docs/METHODOLOGY.md) for formulas, definitions and limits.
+The formulas are in the [methodology](docs/METHODOLOGY.md).
 
 ## Run locally
 
-Use **Node.js 22.12 or later** and npm:
+You need Node.js 22.12 or newer.
 
 ```sh
 npm ci --ignore-scripts
 npm run dev
 ```
 
-Open **http://127.0.0.1:4412**. Dashboard, models, workflow and guided analyst run without credentials.
+Open http://127.0.0.1:4412. Everything works without a key.
 
-```sh
-npm test
-npm run scan
-npm run build
-npm start
-```
+| Command                         | What it does                                             |
+| ------------------------------- | -------------------------------------------------------- |
+| `npm test`                      | Runs the tests                                           |
+| `npm run scan`                  | Looks for secrets and private files in the tracked files |
+| `npm run build` and `npm start` | Builds and serves the local app                          |
+| `npm run build:public`          | Builds and checks the public site                        |
+| `npm run build:pdf`             | Prints the slides to `docs/presentation.pdf`             |
+| `npm run capture`               | Updates the screenshots                                  |
 
-`npm start` serves the built application locally. The server binds to loopback and requires same-origin POST requests. The public demo is deployed separately as a static site; this local server is not exposed on GitHub Pages.
+The last two need an installed Chrome and a public build.
 
-### Optional live AI configuration
+### Optional live mode
 
-Supply **your own** `OPENAI_API_KEY` and `OPENAI_MODEL` through the server process environment or a secret manager. No configured credential, environment file or production identifier is included. Both variables are required to activate live mode; otherwise the application stays in guided mode. `PORT` optionally changes the local port.
-
-Credentials never enter the frontend bundle. Provider payloads are not returned as application errors or written to logs. Exposing the model-backed backend publicly would require authentication, authorization, persistent per-user quotas and appropriate monitoring. These requirements do not apply to visiting the credential-free static demo. See [security guidance](SECURITY.md).
-
-## Deploy the public demo
-
-`npm run build:public` produces the static site with the correct repository base path and a content policy that blocks browser API connections. The build verification rejects server API paths and credential references in browser assets. Only `dist/` is uploaded by the GitHub Pages workflow; server code, environment files and credentials are excluded.
-
-A push to `main` runs the tests and publishes the static demonstration through GitHub Actions. Deployment uses GitHub-managed short-lived workflow credentials, with no manually supplied deployment token in the repository. See [deployment notes](docs/DEPLOYMENT.md).
-
-## Presentation and documentation
-
-- [Presentation PDF](docs/presentation.pdf): problem, strategy, platform screenshots, AI architecture, assumptions and next steps.
-- [Methodology and formulas](docs/METHODOLOGY.md).
-- [Architecture and runtime boundaries](docs/ARCHITECTURE.md).
-- [Security](SECURITY.md).
-
-The PDF is assembled from the nine captured web presentation canvases in `docs/slides/`; its searchable text comes from the same rendered canvases in `docs/slide-text.json`. Update those captures after changing a slide, then rebuild with Python and ReportLab:
-
-```sh
-python -m pip install -r requirements.txt
-python scripts/build-presentation.py
-```
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the environment of the server process. Use your own values and never commit them. Without both, the app stays in guided mode. See [security](SECURITY.md).
 
 ## Technology
 
-React · Vite · Node.js · JavaScript · OpenAI API tool calling · deterministic domain models · ReportLab.
+React, Vite, Node.js and JavaScript, with charts written as SVG. The OpenAI API is optional. The only fonts are open source and served by the site itself.
 
-## Author and scope
+More detail: [architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md) and [checks](docs/VERIFICATION.md).
 
-**Guilherme Camaratta** — independent personal study across product strategy, frontend, backend and AI orchestration. This repository contains an educational implementation, not a real organization's software or an operating business.
+## Author
 
-No open-source reuse license is granted at this time. Third-party dependencies retain their respective licenses.
+**Guilherme Camaratta.** Personal study in product strategy, frontend, backend and AI.
+
+No reuse license is granted at this time. Dependencies keep their own licenses.
