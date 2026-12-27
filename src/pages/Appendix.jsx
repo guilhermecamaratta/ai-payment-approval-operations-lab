@@ -91,7 +91,7 @@ export default function Appendix() {
                   <th>Attempts</th>
                   <th>Approved</th>
                   <th>Card details</th>
-                  <th>Available balance</th>
+                  <th>Available credit</th>
                   <th>Risk checks</th>
                   <th>Approval by count</th>
                   <th>Approval by value</th>
@@ -107,7 +107,7 @@ export default function Appendix() {
                     <td>{count(row.attempts)}</td>
                     <td>{count(row.approved)}</td>
                     <td>{percent(row.detailsShare)}</td>
-                    <td>{percent(row.balanceShare)}</td>
+                    <td>{percent(row.creditShare)}</td>
                     <td>{percent(row.riskShare)}</td>
                     <td>{percent(row.approvalRate)}</td>
                     <td>{percent(row.valueRate)}</td>

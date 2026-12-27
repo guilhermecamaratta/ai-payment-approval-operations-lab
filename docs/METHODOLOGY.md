@@ -4,7 +4,7 @@ All figures are synthetic or calculated from stated assumptions. Money is in ill
 
 ## Data
 
-`src/data/dataset.js` creates attempts for six fictional merchants over 52 weeks. Each merchant has an authored weekly volume, an average purchase and one rate for each decline reason. A fixed seed adds variation. Merchant D has a planted break in week 31 and a planted partial recovery in week 43. No external data is imported.
+`src/data/dataset.js` creates credit card attempts for six fictional merchants over 52 weeks. Each merchant has an authored weekly volume, an average purchase and one rate for each decline reason. A fixed seed adds variation. Merchant D has a planted break in week 31 and a planted partial recovery in week 43. No external data is imported.
 
 ## Rates
 

@@ -33,16 +33,16 @@ const intents = [
       const given = readPercents(question, {
         coverage: ["coverage", "reach"],
         details: ["detail", "success", "effective"],
-        balance: ["balance", "fund"],
+        credit: ["available credit", "balance", "limit"],
       });
-      const { coverage, details, balance } = scenarioDefaults;
+      const { coverage, details, credit } = scenarioDefaults;
       return [
         {
           name: "simulate_prevention",
           args: {
             coverage,
             details,
-            balance,
+            credit,
             ...given,
             merchant: findMerchant(question),
           },
@@ -50,7 +50,7 @@ const intents = [
       ];
     },
     explain: (r, a) =>
-      `With ${a.coverage}% coverage, ${a.details}% success on card-details declines and ${a.balance}% on balance declines, approval at ${r.scope.charAt(0).toLowerCase() + r.scope.slice(1)} moves from ${percent(r.approvalBefore)} to ${percent(r.approvalAfter)}. That is ${count(r.additionalApprovals)} more approvals on the same attempts, worth ${money(r.recoveredValue)} in purchases and about ${money(r.contributionAtSixPercent)} in assumed contribution. Risk rules do not change in this scenario. It is a calculation on synthetic data, not a forecast.`,
+      `With ${a.coverage}% coverage, ${a.details}% success on card-details declines and ${a.credit}% on available-credit declines, approval at ${r.scope.charAt(0).toLowerCase() + r.scope.slice(1)} moves from ${percent(r.approvalBefore)} to ${percent(r.approvalAfter)}. That is ${count(r.additionalApprovals)} more approvals on the same attempts, worth ${money(r.recoveredValue)} in purchases and about ${money(r.contributionAtSixPercent)} in assumed contribution. Risk rules do not change in this scenario. It is a calculation on synthetic data, not a forecast.`,
   },
   {
     topic: "Merchant D",
@@ -115,7 +115,7 @@ const intents = [
     explain(r) {
       const parts = [
         ["card details", r.cardDetailsShare],
-        ["available balance", r.availableBalanceShare],
+        ["available credit", r.availableCreditShare],
         ["risk checks", r.riskChecksShare],
       ].sort((a, b) => b[1] - a[1]);
       const lead = `${r.scope}: ${percent(r.approvalByCount)} of ${count(r.attempts)} attempts were approved, or ${percent(r.approvalByValue)} by value. Most declines come from ${parts[0][0]} (${percent(parts[0][1], 0)}), then ${parts[1][0]} (${percent(parts[1][1], 0)}) and ${parts[2][0]} (${percent(parts[2][1], 0)}).`;

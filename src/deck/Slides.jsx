@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowRight,
   Ban,
@@ -35,6 +35,31 @@ import {
   summarize,
 } from "../lib/model.js";
 import { slides } from "./slides.js";
+import { Term, useHint } from "../ui/hint.jsx";
+import {
+  approvedHint,
+  askHints,
+  causeHints,
+  concept,
+  columnHints,
+  economicsHint,
+  goalHints,
+  kpiHints,
+  leverHints,
+  leverRowHint,
+  limitHints,
+  merchantHint,
+  noteHints,
+  phaseHint,
+  planHint,
+  projectHint,
+  reasonHint,
+  roadHint,
+  routineHints,
+  shareHint,
+  systemHints,
+  toolHints,
+} from "./hints.js";
 
 const all = summarize();
 const table = merchantTable();
@@ -51,7 +76,7 @@ function Frame({ slide, children }) {
           <b>{slide.group}</b>
           <span>{slide.tag}</span>
         </p>
-        <p>Payment approval study</p>
+        <p>Digital bank, credit card approval study</p>
       </header>
       <h2>{slide.title}</h2>
       <div className="slide-body">{children}</div>
@@ -69,16 +94,17 @@ const Tag = ({ reason }) => (
 );
 
 function Summary({ slide }) {
+  const bind = useHint();
   const D = row("D");
   const B = row("B");
   const blocks = [
     [
       "Operation",
-      `Approval is ${percent(all.approvalRate)} by count and ${percent(all.valueRate)} by value. It fell to ${percent(story.during.all.approvalRate)} between weeks ${BREAK_WEEK} and ${RELIEF_WEEK - 1}.`,
+      `${percent(all.approvalRate)} of credit card attempts are approved, or ${percent(all.valueRate)} by value. The rate fell to ${percent(story.during.all.approvalRate)} between weeks ${BREAK_WEEK} and ${RELIEF_WEEK - 1}.`,
     ],
     [
       "What is wrong",
-      `Merchant D fails on card details: an old gap plus a break. Merchant B fails on available balance, with fewer but larger purchases.`,
+      `Merchant D fails on card details: an old gap plus a break. Merchant B fails on available credit, with fewer but larger purchases.`,
     ],
     [
       "What to do",
@@ -95,7 +121,7 @@ function Summary({ slide }) {
               <p>{text}</p>
             </section>
           ))}
-          <section className="note note--blue">
+          <section className="note note--blue" {...bind(noteHints.protected)}>
             <h3>What stays protected</h3>
             <p>
               Risk rules do not change to improve the rate. Correct declines
@@ -105,15 +131,15 @@ function Summary({ slide }) {
         </div>
         <div className="summary-chart">
           <h3>
-            Approval by count<small>four-week periods</small>
+            Credit card approval by count<small>four-week periods</small>
           </h3>
           <ApprovalTrend height={392} />
           <dl className="kpis">
-            <div>
+            <div {...bind(kpiHints.approval)}>
               <dd>{percent(all.approvalRate)}</dd>
               <dt>approved, by count</dt>
             </div>
-            <div className="is-bad">
+            <div className="is-bad" {...bind(kpiHints.drop)}>
               <dd>
                 {points(
                   story.during.own.approvalRate - story.before.own.approvalRate,
@@ -121,11 +147,11 @@ function Summary({ slide }) {
               </dd>
               <dt>merchant D during the break</dt>
             </div>
-            <div>
+            <div {...bind(merchantHint(D))}>
               <dd>{percent(D.declineShare, 0)}</dd>
               <dt>of declines are at merchant D</dt>
             </div>
-            <div>
+            <div {...bind(merchantHint(B))}>
               <dd>{percent(B.declinedValueShare, 0)}</dd>
               <dt>of declined value is at merchant B</dt>
             </div>
@@ -138,6 +164,7 @@ function Summary({ slide }) {
 
 export function MerchantTable({ rows = table, onSelect, active }) {
   const totals = summarize();
+  const bind = useHint();
   return (
     <table className="data-table">
       <thead>
@@ -162,6 +189,7 @@ export function MerchantTable({ rows = table, onSelect, active }) {
                   ? "is-focus"
                   : ""
             }
+            {...(onSelect ? {} : bind(merchantHint(item)))}
           >
             <td>
               {onSelect ? (
@@ -223,7 +251,7 @@ export function MerchantTable({ rows = table, onSelect, active }) {
           <td>
             <Tag reason={reasons[1]} />
             <small>
-              {percent(totals.balance / totals.declined, 0)} of all declines
+              {percent(totals.credit / totals.declined, 0)} of all declines
             </small>
           </td>
         </tr>
@@ -232,6 +260,7 @@ export function MerchantTable({ rows = table, onSelect, active }) {
   );
 }
 function Merchants({ slide }) {
+  const bind = useHint();
   const D = row("D");
   const B = row("B");
   return (
@@ -239,7 +268,7 @@ function Merchants({ slide }) {
       <div className="with-notes">
         <MerchantTable />
         <aside>
-          <section className="note note--blue">
+          <section className="note note--blue" {...bind(merchantHint(D))}>
             <h3>D sets the rate</h3>
             <p>
               Automatic charges to saved cards. {percent(D.attemptShare, 0)} of
@@ -247,15 +276,15 @@ function Merchants({ slide }) {
               details explain {percent(D.mainReasonShare, 0)} of them.
             </p>
           </section>
-          <section className="note note--amber">
+          <section className="note note--amber" {...bind(merchantHint(B))}>
             <h3>B holds the money</h3>
             <p>
               Only {percent(B.attemptShare, 0)} of attempts, but purchases of{" "}
-              {money(B.averageValue)} on average. Available balance explains{" "}
+              {money(B.averageValue)} on average. Available credit explains{" "}
               {percent(B.mainReasonShare, 0)} of its declines.
             </p>
           </section>
-          <section className="note">
+          <section className="note" {...bind(noteHints.others)}>
             <h3>The other four</h3>
             <p>
               They approve between{" "}
@@ -285,6 +314,7 @@ const merchantTone = {
   F: "g4",
 };
 function Declines({ slide }) {
+  const bind = useHint();
   const order = ["D", "B", "A", "C", "E", "F"].map(row);
   const parts = (key) =>
     order.map((item) => ({
@@ -293,6 +323,7 @@ function Declines({ slide }) {
       short: item.id,
       tone: merchantTone[item.id],
       value: item[key],
+      hint: shareHint(item, key),
     }));
   const D = row("D");
   const B = row("B");
@@ -328,7 +359,7 @@ function Declines({ slide }) {
               <SplitBar parts={parts(key)} label={title} focus={focus} />
               <ul className="split-key">
                 {order.map((item) => (
-                  <li key={item.id}>
+                  <li key={item.id} {...bind(shareHint(item, key))}>
                     <i className={`seg--${merchantTone[item.id]}`} />
                     <span>
                       {item.id}, {item.name}
@@ -355,13 +386,20 @@ function Declines({ slide }) {
                   short: "",
                   tone: reasonTone[reason.id],
                   value: all[reason.id],
+                  hint: reasonHint(reason),
                 })),
-                { id: "ok", name: "Approved", tone: "g4", value: all.approved },
+                {
+                  id: "ok",
+                  name: "Approved",
+                  tone: "g4",
+                  value: all.approved,
+                  hint: approvedHint,
+                },
               ]}
             />
             <ul className="split-key split-key--3">
               {reasons.map((reason) => (
-                <li key={reason.id}>
+                <li key={reason.id} {...bind(reasonHint(reason))}>
                   <i className={`seg--${reasonTone[reason.id]}`} />
                   <span>{reason.name}</span>
                   <b>{percent(all[`${reason.id}Share`])}</b>
@@ -390,7 +428,7 @@ function Declines({ slide }) {
               {percent(B.declinedValueShare, 0)} of declined value.
             </p>
           </section>
-          <section className="note">
+          <section className="note" {...bind(noteHints.care)}>
             <h3>Read with care</h3>
             <p>
               Declined value is money people tried to spend. It is not proven
@@ -404,6 +442,7 @@ function Declines({ slide }) {
 }
 
 function MerchantD({ slide }) {
+  const bind = useHint();
   const phases = [
     ["Weeks 1 to 30", story.before],
     [`Weeks ${BREAK_WEEK} to ${RELIEF_WEEK - 1}`, story.during],
@@ -423,7 +462,7 @@ function MerchantD({ slide }) {
           <PhaseBars />
         </section>
         <div>
-          <section className="note note--blue">
+          <section className="note note--blue" {...bind(noteHints.gap)}>
             <h3>The old gap</h3>
             <strong>
               {percent(story.before.own.detailsShare)}
@@ -434,7 +473,7 @@ function MerchantD({ slide }) {
             </strong>
             <p>It was there from the first week, long before the break.</p>
           </section>
-          <section className="note note--red">
+          <section className="note note--red" {...bind(noteHints.break)}>
             <h3>The break and the partial recovery</h3>
             <strong>
               {percent(story.before.own.detailsShare, 0)}
@@ -463,19 +502,25 @@ function MerchantD({ slide }) {
                   <b>Merchant D</b>
                 </td>
                 {phases.map(([name, p]) => (
-                  <td key={name}>{percent(p.own.approvalRate)}</td>
+                  <td key={name} {...bind(phaseHint(name, p, "own"))}>
+                    {percent(p.own.approvalRate)}
+                  </td>
                 ))}
               </tr>
               <tr>
                 <td>Other merchants</td>
                 {phases.map(([name, p]) => (
-                  <td key={name}>{percent(p.peers.approvalRate)}</td>
+                  <td key={name} {...bind(phaseHint(name, p, "peers"))}>
+                    {percent(p.peers.approvalRate)}
+                  </td>
                 ))}
               </tr>
               <tr>
                 <td>All merchants</td>
                 {phases.map(([name, p]) => (
-                  <td key={name}>{percent(p.all.approvalRate)}</td>
+                  <td key={name} {...bind(phaseHint(name, p, "all"))}>
+                    {percent(p.all.approvalRate)}
+                  </td>
                 ))}
               </tr>
             </tbody>
@@ -585,12 +630,18 @@ function Hypotheses({ slide }) {
                       <b>{who}</b>
                     </td>
                     <td>
-                      <span className="cause">{cause}</span>
-                      <span className="fix">{fix}</span>
+                      <span className="cause">
+                        <Term hint={causeHints[cause]}>{cause}</Term>
+                      </span>
+                      <span className="fix">
+                        <Term hint={causeHints[fix]}>{fix}</Term>
+                      </span>
                     </td>
                     <td>{evidence}</td>
                     <td>
-                      <b>{level}</b>
+                      <b className={`level level--${level.toLowerCase()}`}>
+                        {level}
+                      </b>
                     </td>
                   </tr>
                 ))}
@@ -604,12 +655,13 @@ function Hypotheses({ slide }) {
 }
 
 function Levers({ slide }) {
+  const bind = useHint();
   const ids = ["B", "A", "D", "C"].map(row);
   return (
     <Frame slide={slide}>
       <div className="levers">
         <section>
-          <h3>Declines for available balance</h3>
+          <h3>Declines for available credit</h3>
           <table className="data-table">
             <thead>
               <tr>
@@ -621,13 +673,17 @@ function Levers({ slide }) {
             </thead>
             <tbody>
               {ids.map((item) => (
-                <tr key={item.id} className={item.id === "B" ? "is-amber" : ""}>
+                <tr
+                  key={item.id}
+                  className={item.id === "B" ? "is-amber" : ""}
+                  {...bind(leverRowHint(item))}
+                >
                   <td>
                     <b>{item.id}</b>
                     {item.name}
                   </td>
-                  <td>{percent(item.balanceShare)}</td>
-                  <td>{money(item.balanceValue)}</td>
+                  <td>{percent(item.creditShare)}</td>
+                  <td>{money(item.creditValue)}</td>
                   <td>{money(item.averageValue)}</td>
                 </tr>
               ))}
@@ -635,21 +691,21 @@ function Levers({ slide }) {
           </table>
         </section>
         <div className="lever-cards">
-          <section className="note note--amber">
+          <section className="note note--amber" {...bind(leverHints.large)}>
             <h3>Large purchases</h3>
             <ul>
               <li>Offer another way to pay before the decline</li>
               <li>Test splitting the amount, with clear cost</li>
             </ul>
           </section>
-          <section className="note note--amber">
+          <section className="note note--amber" {...bind(leverHints.automatic)}>
             <h3>Automatic charges</h3>
             <ul>
               <li>Choose a better day to charge</li>
               <li>Limit repeats and tell the customer</li>
             </ul>
           </section>
-          <section className="note note--teal">
+          <section className="note note--teal" {...bind(leverHints.risk)}>
             <h3>Risk checks</h3>
             <ul>
               <li>Collect confirmed outcomes first</li>
@@ -662,8 +718,8 @@ function Levers({ slide }) {
             <span className="chip">Product concept</span>
             <h3>Split payment</h3>
             <p>
-              When a purchase is above the available balance, checkout offers to
-              divide it. Only the first part uses the balance today.
+              When a purchase is above the available credit, checkout offers to
+              divide it. Only the first part uses the card limit today.
             </p>
             <ol>
               <li>Offered before the attempt, never after a decline</li>
@@ -672,13 +728,21 @@ function Levers({ slide }) {
             </ol>
           </div>
           <div className="concept-visual">
-            <h4>A $420 purchase with $300 available</h4>
+            <h4>A $420 purchase with $300 of credit free</h4>
             <p>One payment</p>
             <div className="money-bar">
-              <i className="seg--g3" style={{ width: "71.4%" }}>
+              <i
+                className="seg--g3"
+                style={{ width: "71.4%" }}
+                {...bind(concept.free)}
+              >
                 $300 available
               </i>
-              <i className="is-missing" style={{ width: "28.6%" }}>
+              <i
+                className="is-missing"
+                style={{ width: "28.6%" }}
+                {...bind(concept.missing)}
+              >
                 $120 short
               </i>
             </div>
@@ -688,19 +752,31 @@ function Levers({ slide }) {
             </p>
             <p>Three payments of $140</p>
             <div className="money-bar">
-              <i className="seg--amber" style={{ width: "33.3%" }}>
+              <i
+                className="seg--amber"
+                style={{ width: "33.3%" }}
+                {...bind(concept.first)}
+              >
                 $140 today
               </i>
-              <i className="seg--g3" style={{ width: "33.3%" }}>
+              <i
+                className="seg--g3"
+                style={{ width: "33.3%" }}
+                {...bind(concept.later)}
+              >
                 $140
               </i>
-              <i className="seg--g3" style={{ width: "33.3%" }}>
+              <i
+                className="seg--g3"
+                style={{ width: "33.3%" }}
+                {...bind(concept.later)}
+              >
                 $140
               </i>
             </div>
             <p className="is-yes">
               <Check size={17} />
-              The first part fits the balance
+              The first part fits the available credit
             </p>
           </div>
         </section>
@@ -710,20 +786,41 @@ function Levers({ slide }) {
 }
 
 function Economics({ slide }) {
+  const bind = useHint();
+  const [column, setColumn] = useState(null);
+  const over = (index) => ({
+    onPointerEnter: () => setColumn(index),
+    "data-on": column === index ? "" : undefined,
+  });
   return (
     <Frame slide={slide}>
       <div className="with-notes">
-        <table className="data-table data-table--roomy">
+        <table
+          className="data-table data-table--roomy data-table--cross"
+          onPointerLeave={() => setColumn(null)}
+        >
           <thead>
             <tr>
-              <th>Project</th>
-              <th>Merchant</th>
-              <th>Declined value it can reach</th>
-              <th>Assumed recovery</th>
-              <th>Recovered purchases</th>
-              <th>Contribution a year</th>
-              <th>Build cost</th>
-              <th>Payback</th>
+              <th {...over(0)}>Project</th>
+              <th {...over(1)}>Merchant</th>
+              <th {...over(2)}>
+                <Term hint={columnHints[2]}>Declined value it can reach</Term>
+              </th>
+              <th {...over(3)}>
+                <Term hint={columnHints[3]}>Assumed recovery</Term>
+              </th>
+              <th {...over(4)}>
+                <Term hint={columnHints[4]}>Recovered purchases</Term>
+              </th>
+              <th {...over(5)}>
+                <Term hint={columnHints[5]}>Contribution a year</Term>
+              </th>
+              <th {...over(6)}>
+                <Term hint={columnHints[6]}>Build cost</Term>
+              </th>
+              <th {...over(7)}>
+                <Term hint={columnHints[7]}>Payback</Term>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -731,26 +828,27 @@ function Economics({ slide }) {
               <tr
                 key={item.id}
                 className={item.term === "short" ? "is-focus" : ""}
+                {...bind(economicsHint(item))}
               >
-                <td>
+                <td {...over(0)}>
                   <b>{item.rank}</b>
                   {item.name}
                   <small>{item.note}</small>
                 </td>
-                <td>{item.merchant.replace(" and ", ", ")}</td>
-                <td>{money(item.eligible)}</td>
-                <td>{percent(item.recovery, 0)}</td>
-                <td>{money(item.recoveredValue)}</td>
-                <td>
+                <td {...over(1)}>{item.merchant.replace(" and ", ", ")}</td>
+                <td {...over(2)}>{money(item.eligible)}</td>
+                <td {...over(3)}>{percent(item.recovery, 0)}</td>
+                <td {...over(4)}>{money(item.recoveredValue)}</td>
+                <td {...over(5)}>
                   <strong>{money(item.contribution)}</strong>
                 </td>
-                <td>{money(item.cost)}</td>
-                <td>
+                <td {...over(6)}>{money(item.cost)}</td>
+                <td {...over(7)}>
                   <strong>{Math.round(item.payback)} months</strong>
                 </td>
               </tr>
             ))}
-            <tr className="is-total">
+            <tr className="is-total" {...bind(planHint)}>
               <td>All six projects</td>
               <td />
               <td />
@@ -801,6 +899,7 @@ function Economics({ slide }) {
 }
 
 function Priority({ slide }) {
+  const bind = useHint();
   const terms = [
     ["Short term, months 1 to 3", "short"],
     ["Medium term, months 4 to 6", "medium"],
@@ -830,7 +929,7 @@ function Priority({ slide }) {
               {list
                 .filter((item) => item.term === term)
                 .map((item) => (
-                  <li key={item.id}>
+                  <li key={item.id} {...bind(projectHint(item))}>
                     <b>{item.rank}</b>
                     {item.name}
                   </li>
@@ -855,7 +954,7 @@ const steps = {
     "Extend if approval rises against the other half",
   ],
   timing: [
-    "Find when funds usually arrive",
+    "Find when customers pay the card bill",
     "Test one better charge date, with a cap",
     "Extend to merchants with automatic charges",
   ],
@@ -876,6 +975,7 @@ const steps = {
   ],
 };
 function Roadmap({ slide }) {
+  const bind = useHint();
   const group = (term, title) => (
     <>
       <tr className={`road-group road-group--${term}`}>
@@ -885,14 +985,16 @@ function Roadmap({ slide }) {
         .filter((item) => item.term === term)
         .map((item, index) => (
           <tr key={item.id}>
-            <td>
+            <td {...bind(projectHint(item))}>
               <b>{item.rank}</b>
               {item.name}
               <small>{item.effort} sprints</small>
             </td>
-            <td>{steps[item.id][0]}</td>
+            <td {...bind(roadHint(item, 0))}>{steps[item.id][0]}</td>
             {term === "short" ? (
-              <td className="is-short">{steps[item.id][1]}</td>
+              <td className="is-short" {...bind(roadHint(item, 1))}>
+                {steps[item.id][1]}
+              </td>
             ) : index === 0 ? (
               <td className="is-waiting" rowSpan="3">
                 <b>Waiting on purpose</b>Discovery only. Capacity goes to the
@@ -901,6 +1003,7 @@ function Roadmap({ slide }) {
             ) : null}
             <td
               className={term === "short" ? "is-medium" : "is-medium is-strong"}
+              {...bind(roadHint(item, 2))}
             >
               {steps[item.id][2]}
             </td>
@@ -971,6 +1074,7 @@ const routine = [
   ],
 ];
 function Routine({ slide }) {
+  const bind = useHint();
   const now = summarize(select({ from: 40 }));
   const d = summarize(select({ from: 40, merchant: "D" }));
   const goals = [
@@ -1003,7 +1107,7 @@ function Routine({ slide }) {
     <Frame slide={slide}>
       <ol className="routine">
         {routine.map(([name, text, owner, when], index) => (
-          <li key={name}>
+          <li key={name} {...bind(routineHints[name])}>
             <h3>
               <b>{index + 1}</b>
               {name}
@@ -1031,7 +1135,7 @@ function Routine({ slide }) {
         </h3>
         <div>
           {goals.map(([name, from, to, text]) => (
-            <article key={name}>
+            <article key={name} {...bind(goalHints[name])}>
               <h4>{name}</h4>
               <strong>
                 {from}
@@ -1049,15 +1153,15 @@ function Routine({ slide }) {
       </section>
       <section className="limits">
         <h3>Rules that do not bend</h3>
-        <p>
+        <p {...bind(limitHints.rule)}>
           <ShieldCheck size={20} />
           Never loosen a risk rule to improve approval.
         </p>
-        <p>
+        <p {...bind(limitHints.repeat)}>
           <ListChecks size={20} />
           Never repeat a charge without a cap and a reason.
         </p>
-        <p>
+        <p {...bind(limitHints.owner)}>
           <UserRoundCheck size={20} />
           Never close a case without a named owner and evidence.
         </p>
@@ -1074,6 +1178,7 @@ export const analystTools = [
   ["rank_projects", "The action plan and its inputs"],
 ];
 export function AnalystMap() {
+  const bind = useHint();
   const lanes = [
     [
       "is-public",
@@ -1104,7 +1209,11 @@ export function AnalystMap() {
     <div className="lanes">
       <div className="lane-list">
         {lanes.map(([tone, Icon, where, name, items, limit]) => (
-          <section key={name} className={`lane ${tone}`}>
+          <section
+            key={name}
+            className={`lane ${tone}`}
+            {...bind(systemHints[tone])}
+          >
             <header>
               <Icon size={24} />
               <h3>
@@ -1131,7 +1240,7 @@ export function AnalystMap() {
         </header>
         <ul>
           {analystTools.map(([name, text]) => (
-            <li key={name}>
+            <li key={name} {...bind(toolHints[name])}>
               <code>{name}</code>
               <span>{text}</span>
             </li>
@@ -1140,7 +1249,7 @@ export function AnalystMap() {
       </section>
       <ArrowRight className="lane-arrow" size={34} />
       <div className="lane-out">
-        <section className="note note--blue">
+        <section className="note note--blue" {...bind(systemHints.answer)}>
           <h3>Answer and evidence</h3>
           <p>Each reply lists the tools used and their raw results.</p>
         </section>
@@ -1152,7 +1261,7 @@ export function AnalystMap() {
             result.
           </p>
         </section>
-        <section className="note note--red">
+        <section className="note note--red" {...bind(systemHints.limits)}>
           <h3>Not possible</h3>
           <ul>
             <li>
@@ -1184,6 +1293,7 @@ const AiAnalyst = ({ slide }) => (
 );
 
 function Decision({ slide }) {
+  const bind = useHint();
   const asks = [
     [
       "Approve discovery",
@@ -1192,7 +1302,7 @@ function Decision({ slide }) {
       [
         "Messages and releases from week 31",
         "Age of the saved cards",
-        "Days when funds arrive",
+        "Days when card bills are paid",
       ],
     ],
     [
@@ -1202,7 +1312,7 @@ function Decision({ slide }) {
       [
         "Correct the week 31 change",
         "Refresh saved cards",
-        "Charge again when funds are likely",
+        "Charge again when credit is free",
       ],
     ],
     [
@@ -1220,7 +1330,7 @@ function Decision({ slide }) {
     <Frame slide={slide}>
       <div className="asks">
         {asks.map(([title, text, owner, items], index) => (
-          <section key={title}>
+          <section key={title} {...bind(askHints[title])}>
             <b>{index + 1}</b>
             <h3>{title}</h3>
             <p>{text}</p>

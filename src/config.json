@@ -2,8 +2,8 @@
   "slug": "ai-payment-approval-operations-lab",
   "title": "AI Payment Approval Operations Lab",
   "shortName": "Approval Lab",
-  "industry": "payment operations",
+  "industry": "credit card approval at a digital bank",
   "port": 4412,
-  "description": "Personal product study: payment approval diagnosis, merchant segmentation, decline prevention scenarios, a weekly monitoring prototype and a bounded AI analyst. Synthetic data only.",
+  "description": "Product study for a fictional digital bank: why credit card purchases are declined and how to raise the approval rate safely. Interactive presentation, lab, weekly monitoring and AI analyst. Synthetic data only.",
   "repo": "https://github.com/guilhermecamaratta/ai-payment-approval-operations-lab"
 }

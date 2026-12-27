@@ -25,9 +25,9 @@ test("the synthetic attempts are the same on every run", () => {
 test("every attempt has exactly one result", () => {
   for (const { id } of merchants) {
     const s = summarize(select({ merchant: id }));
-    assert.equal(s.approved + s.details + s.balance + s.risk, s.attempts, id);
+    assert.equal(s.approved + s.details + s.credit + s.risk, s.attempts, id);
     near(
-      s.approvedValue + s.detailsValue + s.balanceValue + s.riskValue,
+      s.approvedValue + s.detailsValue + s.creditValue + s.riskValue,
       s.value,
       1,
     );
@@ -78,7 +78,7 @@ test("prevention moves declines and never adds attempts", () => {
   const some = preventionScenario({
     coverage: 60,
     details: 40,
-    balance: 10,
+    credit: 10,
     risk: 0,
   });
   near(some.remaining + some.approvals, some.base.declined);

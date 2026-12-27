@@ -1,0 +1,26 @@
+{
+  "segment": "Digital bank",
+  "brandLine": "Digital bank, credit card approval",
+  "line": "Why are credit card purchases declined, and which ones can be approved safely?",
+  "company": "A fictional digital bank that issues credit cards. Its customers use the card at merchants such as grocery delivery, electronics, city transport, pharmacies and monthly bills.",
+  "people": [
+    ["Customer", "Pays with the bank's credit card"],
+    ["Merchant", "Sends the purchase for approval"],
+    [
+      "Payment processor and card network",
+      "Carry the message between the merchant and the bank"
+    ],
+    ["The bank", "Approves or declines the purchase in seconds"]
+  ],
+  "problem": "The approval rate is the share of purchase attempts that the bank approves. It fell in the second half of the year. When a good purchase is declined, the customer, the merchant and the bank all lose.",
+  "study": "It finds which merchant and which reason explain the fall, compares six fixes, and builds a weekly alert. Risk rules are never loosened to improve the rate.",
+  "terms": [
+    ["Attempt", "One request to approve a credit card purchase"],
+    [
+      "Card details",
+      "The card number, expiry date or status sent by the merchant is no longer valid"
+    ],
+    ["Available limit", "The part of the credit limit that is still free"],
+    ["Risk checks", "Rules that stop purchases that look like fraud"]
+  ]
+}

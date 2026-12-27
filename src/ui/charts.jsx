@@ -1,4 +1,11 @@
 import React, { useState } from "react";
+import { mark, useHint } from "./hint.jsx";
+import {
+  periodHint,
+  phaseBarHint,
+  projectHint,
+  weekHint,
+} from "../deck/hints.js";
 import {
   BREAK_WEEK,
   byPeriod,
@@ -13,34 +20,34 @@ const scale = (domain, range) => (value) =>
   ((value - domain[0]) / (domain[1] - domain[0])) * (range[1] - range[0]);
 const breakPeriod = Math.ceil(BREAK_WEEK / 4);
 
-// On a narrow screen a chart starts at its most recent period.
-export const showLatest = (node) => {
-  if (node) node.scrollLeft = node.scrollWidth;
-};
-
 // Three lines, all named at their ends. The band marks when the change started.
-export function ApprovalTrend({ measure = "approvalRate", height = 360 }) {
+export function ApprovalTrend({
+  measure = "approvalRate",
+  height = 360,
+  compact = false,
+}) {
   const lines = [
     { id: "peers", name: "Other merchants", rows: byPeriod("peers") },
     { id: "all", name: "All merchants", rows: byPeriod("all") },
     { id: "D", name: "Merchant D", rows: byPeriod("D") },
   ];
+  const bind = useHint();
   const [active, setActive] = useState(null);
-  const width = 780;
+  const width = compact ? 440 : 780;
   const values = lines.flatMap((line) => line.rows.map((row) => row[measure]));
   const low = Math.floor(Math.min(...values) * 20) / 20;
   const high = Math.ceil(Math.max(...values) * 20) / 20;
-  const x = scale([1, 13], [52, width - 176]);
+  const x = scale([1, 13], [52, width - (compact ? 146 : 176)]);
   const y = scale([low, high], [height - 34, 44]);
   const ticks = [];
   for (let tick = low; tick <= high + 0.001; tick += 0.05) ticks.push(tick);
   const at = active ?? 13;
   return (
     <figure className="chart">
-      <div className="chart-scroll" data-scroll ref={showLatest}>
+      <div>
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          role="img"
+          role="group"
           aria-label={`Approval by four-week period. Merchant D moves from ${percent(lines[2].rows[0][measure])} to ${percent(lines[2].rows[12][measure])}.`}
           onMouseLeave={() => setActive(null)}
         >
@@ -76,7 +83,7 @@ export function ApprovalTrend({ measure = "approvalRate", height = 360 }) {
               textAnchor="middle"
               className={`tick ${at === index + 1 && active ? "tick--on" : ""}`}
             >
-              {index + 1}
+              {compact && index % 3 ? "" : index + 1}
             </text>
           ))}
           {active && (
@@ -91,6 +98,8 @@ export function ApprovalTrend({ measure = "approvalRate", height = 360 }) {
           {lines.map((line) => (
             <g key={line.id} className={`line line--${line.id}`}>
               <polyline
+                pathLength="1"
+                className="draw"
                 points={line.rows
                   .map((row) => `${x(row.period)},${y(row[measure])}`)
                   .join(" ")}
@@ -123,13 +132,14 @@ export function ApprovalTrend({ measure = "approvalRate", height = 360 }) {
           {Array.from({ length: 13 }, (_, index) => (
             <rect
               key={index}
-              x={x(index + 1) - 22}
+              x={x(index + 1) - (x(2) - x(1)) / 2}
               y="0"
-              width="44"
+              width={x(2) - x(1)}
               height={height}
               className="hit"
-              onMouseEnter={() => setActive(index + 1)}
-              onClick={() => setActive(index + 1)}
+              {...mark(bind, periodHint(index + 1, lines, measure), () =>
+                setActive(index + 1),
+              )}
             />
           ))}
         </svg>
@@ -144,11 +154,12 @@ export function ApprovalTrend({ measure = "approvalRate", height = 360 }) {
 }
 
 export function SplitBar({ parts, label, focus }) {
+  const bind = useHint();
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   return (
     <div
       className="split"
-      role="img"
+      role="group"
       aria-label={`${label}: ${parts.map((part) => `${part.name} ${percent(part.value / total, 0)}`).join(", ")}`}
     >
       {parts.map((part) => (
@@ -156,6 +167,7 @@ export function SplitBar({ parts, label, focus }) {
           key={part.id}
           className={`seg seg--${part.tone} ${part.id === focus ? "is-focus" : ""}`}
           style={{ width: `${(part.value / total) * 100}%` }}
+          {...bind(part.hint)}
         >
           {part.value / total > 0.07 && (
             <b>
@@ -169,7 +181,7 @@ export function SplitBar({ parts, label, focus }) {
     </div>
   );
 }
-export const reasonTone = { details: "blue", balance: "amber", risk: "teal" };
+export const reasonTone = { details: "blue", credit: "amber", risk: "teal" };
 export const ReasonLegend = () => (
   <ul className="legend">
     {reasons.map((reason) => (
@@ -182,6 +194,7 @@ export const ReasonLegend = () => (
 );
 
 export function PhaseBars() {
+  const bind = useHint();
   const rows = byPeriod("D");
   const story = focusStory();
   const x = scale([1, 13], [80, 700]);
@@ -192,7 +205,7 @@ export function PhaseBars() {
     <svg
       className="phase"
       viewBox="0 0 760 520"
-      role="img"
+      role="group"
       aria-label="Share of merchant D attempts declined for card details, by four-week period"
     >
       {[0, 0.05, 0.1, 0.15, 0.2].map((tick) => (
@@ -204,13 +217,18 @@ export function PhaseBars() {
         </g>
       ))}
       {rows.map((row) => (
-        <g key={row.period}>
+        <g key={row.period} {...mark(bind, phaseBarHint(row))}>
+          <rect
+            x={x(row.period) - 25}
+            y="20"
+            width="50"
+            height="480"
+            className="hit"
+          />
           <path
             d={`M${x(row.period) - 16},${y(0)} V${y(row.detailsShare) + 5} q0,-5 5,-5 h22 q5,0 5,5 V${y(0)} Z`}
             className={`bar bar--${phase(row.period)}`}
-          >
-            <title>{`Period ${row.period}: ${percent(row.detailsShare)}`}</title>
-          </path>
+          />
           {[1, 7, 9, 13].includes(row.period) && (
             <text
               x={x(row.period)}
@@ -248,6 +266,7 @@ export function PhaseBars() {
 }
 
 export function PriorityMap() {
+  const bind = useHint();
   const list = projects();
   const x = scale([0, 7.4], [70, 1250]);
   const y = scale([0, 100], [308, 14]);
@@ -263,7 +282,7 @@ export function PriorityMap() {
     <svg
       className="priority-map"
       viewBox="0 0 1290 356"
-      role="img"
+      role="group"
       aria-label="Impact index against sprints of effort for six projects"
     >
       {[0, 25, 50, 75, 100].map((tick) => (
@@ -304,8 +323,11 @@ export function PriorityMap() {
       {list.map((project) => {
         const [dx, dy, anchor] = place[project.id];
         return (
-          <g key={project.id} className={`mark mark--${project.term}`}>
-            <title>{`${project.name}: impact ${project.impact.toFixed(0)}, ${project.effort} sprints`}</title>
+          <g
+            key={project.id}
+            className={`mark mark--${project.term}`}
+            {...mark(bind, projectHint(project))}
+          >
             <circle cx={x(project.effort)} cy={y(project.impact)} r="21" />
             <text
               x={x(project.effort)}
@@ -338,7 +360,8 @@ export function PriorityMap() {
   );
 }
 
-export function ControlChart({ chart, week, onWeek }) {
+export function ControlChart({ chart, week, onWeek, compact = false }) {
+  const bind = useHint();
   const visible = chart.weeks.filter((item) => item.week <= week);
   const all = chart.weeks.flatMap((item) => [
     item.rate,
@@ -348,7 +371,8 @@ export function ControlChart({ chart, week, onWeek }) {
   const pad = (Math.max(...all) - Math.min(...all)) * 0.14;
   const low = Math.max(0, Math.min(...all) - pad);
   const high = Math.min(1, Math.max(...all) + pad);
-  const x = scale([1, 52], [58, 800]);
+  const right = compact ? 424 : 800;
+  const x = scale([1, 52], [compact ? 46 : 58, right]);
   const y = scale([low, high], [300, 18]);
   const path = (key) =>
     chart.weeks.map((item) => `${x(item.week)},${y(item[key])}`).join(" ");
@@ -356,11 +380,13 @@ export function ControlChart({ chart, week, onWeek }) {
     { length: 5 },
     (_, index) => low + ((high - low) * index) / 4,
   );
+  const weekProps = (item) =>
+    item.week <= week ? mark(bind, weekHint(item, chart)) : {};
   return (
     <svg
       className="control"
-      viewBox="0 0 830 344"
-      role="img"
+      viewBox={`0 0 ${right + 30} 344`}
+      role="group"
       aria-label={`Weekly ${chart.name} for merchant ${chart.merchant}, up to week ${week}`}
     >
       <rect
@@ -371,12 +397,18 @@ export function ControlChart({ chart, week, onWeek }) {
         className="baseline"
       />
       <text x={x(1) + 10} y="32" className="tick">
-        Baseline, weeks 1 to 24
+        {compact ? "Baseline" : "Baseline, weeks 1 to 24"}
       </text>
       {ticks.map((tick) => (
         <g key={tick}>
-          <line x1="58" x2="800" y1={y(tick)} y2={y(tick)} className="grid" />
-          <text x="48" y={y(tick) + 5} textAnchor="end" className="tick">
+          <line
+            x1={x(1)}
+            x2={right}
+            y1={y(tick)}
+            y2={y(tick)}
+            className="grid"
+          />
+          <text x={x(1) - 10} y={y(tick) + 5} textAnchor="end" className="tick">
             {percent(tick, 0)}
           </text>
         </g>
@@ -403,11 +435,9 @@ export function ControlChart({ chart, week, onWeek }) {
           cy={y(item.rate)}
           r={item.status === "alert" ? 5.5 : 3.5}
           className={`dot dot--${item.status}`}
-        >
-          <title>{`Week ${item.week}: ${percent(item.rate)}, ${item.status}`}</title>
-        </circle>
+        />
       ))}
-      {[1, 8, 16, 24, 32, 40, 48].map((tick) => (
+      {(compact ? [1, 16, 32, 48] : [1, 8, 16, 24, 32, 40, 48]).map((tick) => (
         <text
           key={tick}
           x={x(tick)}
@@ -418,7 +448,7 @@ export function ControlChart({ chart, week, onWeek }) {
           {tick}
         </text>
       ))}
-      <text x="430" y="341" textAnchor="middle" className="axis">
+      <text x={(x(1) + right) / 2} y="341" textAnchor="middle" className="axis">
         Week
       </text>
       {onWeek &&
@@ -427,11 +457,12 @@ export function ControlChart({ chart, week, onWeek }) {
           .map((item) => (
             <rect
               key={item.week}
-              x={x(item.week) - 7}
+              x={x(item.week) - (x(2) - x(1)) / 2}
               y="10"
-              width="14"
+              width={x(2) - x(1)}
               height="292"
               className="hit"
+              {...weekProps(item)}
               onClick={() => onWeek(item.week)}
             />
           ))}

@@ -24,7 +24,11 @@ import {
   useHashRoute,
   useSlideControls,
   useStageWidth,
+  PointerTip,
+  ZoomButton,
 } from "./ui/stage.jsx";
+import { AboutBody, ContextStrip, about } from "./ui/about.jsx";
+import { HintProvider } from "./ui/hint.jsx";
 import { Slide } from "./deck/Slides.jsx";
 import { minutesLabel, slides, sources, totalMinutes } from "./deck/slides.js";
 import Explore from "./pages/Explore.jsx";
@@ -74,6 +78,7 @@ function Present({ index, navigate }) {
   const slide = slides[index];
   const [panel, setPanel] = useState("");
   const [notes, setNotes] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const slot = useRef(null);
   const stage = useRef(null);
   const [fullscreen, toggleFullscreen] = useFullscreen(stage);
@@ -95,10 +100,12 @@ function Present({ index, navigate }) {
   });
   return (
     <main className="present">
+      <ContextStrip onOpen={() => setPanel("about")} />
       <div className={`present-row ${notes ? "has-notes" : ""}`}>
         <div className="stage-slot" ref={slot}>
           <div
-            className={`stage ${fullscreen ? "is-fullscreen" : ""}`}
+            className={`stage ${fullscreen ? "is-fullscreen" : ""} ${zoomed ? "is-zoomed" : ""}`}
+            data-scroll={zoomed ? "" : undefined}
             ref={stage}
             {...controls}
             style={!fullscreen && width ? { width } : undefined}
@@ -137,6 +144,7 @@ function Present({ index, navigate }) {
               </div>
             )}
           </div>
+          <ZoomButton zoomed={zoomed} onToggle={() => setZoomed(!zoomed)} />
         </div>
         {notes && (
           <aside className="notes">
@@ -188,6 +196,7 @@ function Present({ index, navigate }) {
           <small aria-live="polite">
             Slide {index + 1} of {slides.length}, {minutesLabel(elapsed)} of{" "}
             {minutesLabel(totalMinutes)}
+            <PointerTip />
           </small>
         </div>
         <div>
@@ -213,6 +222,15 @@ function Present({ index, navigate }) {
           </button>
         </div>
       </footer>
+      {panel === "about" && (
+        <Drawer
+          title={config.shortName}
+          kicker={about.segment}
+          onClose={() => setPanel("")}
+        >
+          <AboutBody />
+        </Drawer>
+      )}
       {panel === "index" && (
         <Drawer
           title="Slide index"
@@ -291,86 +309,88 @@ export default function App() {
     analyst: Analyst,
   }[route.mode];
   return (
-    <div className={`app app--${route.mode}`}>
-      <header className="topbar">
-        <button
-          type="button"
-          className="brand"
-          onClick={() => navigate("present")}
-          aria-label="Go to the first slide"
-        >
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M4 21h5l4-11 6 15 4-9h5" />
-          </svg>
-          <span>
-            <strong>{config.shortName}</strong>
-            <small>Personal product study</small>
-          </span>
-        </button>
-        <nav className="mode-nav" aria-label="Main navigation" ref={row}>
-          {modes.map(([id, label, Icon]) => (
-            <button
-              type="button"
-              key={id}
-              className={route.mode === id ? "is-active" : ""}
-              aria-current={route.mode === id ? "page" : undefined}
-              onClick={() => navigate(id)}
-            >
-              <Icon size={16} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="topbar-actions">
-          <a
-            className="round-link"
-            href={pdfUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Open the presentation PDF"
-            title="Presentation PDF"
-          >
-            <FileDown size={18} />
-          </a>
+    <HintProvider>
+      <div className={`app app--${route.mode}`}>
+        <header className="topbar">
           <button
             type="button"
-            className="ask-button"
-            onClick={() =>
-              route.mode === "analyst"
-                ? document.getElementById("question")?.focus()
-                : setAsking(true)
-            }
+            className="brand"
+            onClick={() => navigate("present")}
+            aria-label="Go to the first slide"
           >
-            <Bot size={18} />
-            <span>Ask the analyst</span>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M4 21h5l4-11 6 15 4-9h5" />
+            </svg>
+            <span>
+              <strong>{config.shortName}</strong>
+              <small>{about.brandLine}</small>
+            </span>
           </button>
-        </div>
-      </header>
-      {route.mode === "present" ? (
-        <Present index={route.index} navigate={navigate} />
-      ) : (
-        <Page navigate={navigate} detail={route.detail} />
-      )}
-      {route.mode !== "present" && (
-        <footer className="page-foot">
-          <span>
-            Product, design, frontend and backend by Guilherme Camaratta
-          </span>
-          <span>
-            Independent educational study. Synthetic data, no affiliation with
-            any company.
-          </span>
-        </footer>
-      )}
-      {asking && (
-        <Drawer
-          title="Ask the analyst"
-          kicker="Answers from this study only"
-          onClose={() => setAsking(false)}
-        >
-          <Analyst panel />
-        </Drawer>
-      )}
-    </div>
+          <nav className="mode-nav" aria-label="Main navigation" ref={row}>
+            {modes.map(([id, label, Icon]) => (
+              <button
+                type="button"
+                key={id}
+                className={route.mode === id ? "is-active" : ""}
+                aria-current={route.mode === id ? "page" : undefined}
+                onClick={() => navigate(id)}
+              >
+                <Icon size={16} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            <a
+              className="round-link"
+              href={pdfUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open the presentation PDF"
+              title="Presentation PDF"
+            >
+              <FileDown size={18} />
+            </a>
+            <button
+              type="button"
+              className="ask-button"
+              onClick={() =>
+                route.mode === "analyst"
+                  ? document.getElementById("question")?.focus()
+                  : setAsking(true)
+              }
+            >
+              <Bot size={18} />
+              <span>Ask the analyst</span>
+            </button>
+          </div>
+        </header>
+        {route.mode === "present" ? (
+          <Present index={route.index} navigate={navigate} />
+        ) : (
+          <Page navigate={navigate} detail={route.detail} />
+        )}
+        {route.mode !== "present" && (
+          <footer className="page-foot">
+            <span>
+              Product, design, frontend and backend by Guilherme Camaratta
+            </span>
+            <span>
+              Independent educational study. Synthetic data, no affiliation with
+              any company.
+            </span>
+          </footer>
+        )}
+        {asking && (
+          <Drawer
+            title="Ask the analyst"
+            kicker="Answers from this study only"
+            onClose={() => setAsking(false)}
+          >
+            <Analyst panel />
+          </Drawer>
+        )}
+      </div>
+    </HintProvider>
   );
 }

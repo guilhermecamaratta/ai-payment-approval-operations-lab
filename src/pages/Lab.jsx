@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Download, RotateCcw } from "lucide-react";
-import { Range, Tabs, downloadJson } from "../ui/stage.jsx";
+import { Range, Tabs, downloadJson, useCompact } from "../ui/stage.jsx";
 import {
   ApprovalTrend,
   PriorityMap,
@@ -83,7 +83,7 @@ function Overview({ navigate }) {
           ]}
         />
       </div>
-      <ApprovalTrend measure={measure} />
+      <ApprovalTrend measure={measure} compact={useCompact()} />
       <div className="card-head">
         <h2>Declines by reason</h2>
         <ReasonLegend />
@@ -316,10 +316,10 @@ function Prevention() {
             onChange={set("details")}
           />
           <Range
-            label="Success on available balance"
-            value={state.balance}
-            display={`${state.balance}%`}
-            onChange={set("balance")}
+            label="Success on available credit"
+            value={state.credit}
+            display={`${state.credit}%`}
+            onChange={set("credit")}
           />
           <Range
             label="Success on risk checks"

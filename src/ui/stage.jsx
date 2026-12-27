@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { X } from "lucide-react";
+import { X, ZoomIn, ZoomOut } from "lucide-react";
 
 // Every slide is authored on one fixed canvas and scaled to the space available.
 export const CANVAS = { width: 1440, height: 810 };
@@ -287,4 +287,37 @@ export function downloadJson(value, name) {
   anchor.download = name;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// On a small screen the slide can be read at a larger size and moved sideways.
+export function ZoomButton({ zoomed, onToggle }) {
+  const Icon = zoomed ? ZoomOut : ZoomIn;
+  return (
+    <div className="zoom">
+      <button type="button" aria-pressed={zoomed} onClick={onToggle}>
+        <Icon size={17} />
+        {zoomed ? "Fit the slide" : "Zoom in"}
+      </button>
+      <p>
+        {zoomed ? "Move the slide sideways. Tap" : "Tap"} any item for details.
+      </p>
+    </div>
+  );
+}
+
+export const PointerTip = () => (
+  <span className="pointer-tip">Point at any item for details</span>
+);
+
+// Charts redraw with fewer labels on a phone, so nothing has to be scrolled sideways.
+export function useCompact() {
+  const query = "(max-width: 640px)";
+  const [compact, setCompact] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const media = matchMedia(query);
+    const update = () => setCompact(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return compact;
 }

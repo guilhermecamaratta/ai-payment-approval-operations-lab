@@ -974,11 +974,6 @@
   .chart-scroll {
     overflow-x: auto;
   }
-  .card .chart svg,
-  .card .control {
-    width: 620px;
-    max-width: none;
-  }
   .card .priority-map {
     width: 980px;
     max-width: none;

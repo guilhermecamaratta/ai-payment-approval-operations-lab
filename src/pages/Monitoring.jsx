@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Check, CircleCheck, Eye, TriangleAlert } from "lucide-react";
-import { Range } from "../ui/stage.jsx";
-import { ControlChart, showLatest } from "../ui/charts.jsx";
+import { Range, useCompact } from "../ui/stage.jsx";
+import { ControlChart } from "../ui/charts.jsx";
 import {
   controlChart,
   count,
@@ -271,6 +271,7 @@ export default function Monitoring() {
   const [merchant, setMerchant] = useState("D");
   const [metric, setMetric] = useState("approved");
   const [week, setWeek] = useState(52);
+  const compact = useCompact();
   const chart = controlChart(merchant, metric);
   const now = chart.weeks[week - 1];
   const known =
@@ -356,9 +357,12 @@ export default function Monitoring() {
             <h2>
               {chart.name}, merchant {merchant}
             </h2>
-            <div className="chart-scroll" data-scroll ref={showLatest}>
-              <ControlChart chart={chart} week={week} onWeek={setWeek} />
-            </div>
+            <ControlChart
+              chart={chart}
+              week={week}
+              onWeek={setWeek}
+              compact={compact}
+            />
             <p className="reading-line">
               <b>Week {week}</b>
               <span>Observed {percent(now.rate)}</span>
@@ -414,7 +418,7 @@ export default function Monitoring() {
               </p>
               <p>
                 {metric === "approved"
-                  ? "Split the change into card details, available balance and risk checks before choosing an action."
+                  ? "Split the change into card details, available credit and risk checks before choosing an action."
                   : "Compare this reason with the other merchants before choosing an action."}
               </p>
             </section>

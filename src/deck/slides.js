@@ -63,15 +63,15 @@ export const slides = [
     group: "Summary",
     tag: "Four answers on one page",
     minutes: 1.5,
-    title: `Approval is ${percent(all.approvalRate)}. Merchant D drives declines by count, merchant B by value`,
+    title: `The bank approves ${percent(all.approvalRate)} of credit card purchases. Merchant D drives declines by count, merchant B by value`,
     points: [
       `Approval: ${percent(all.approvalRate)} by count and ${percent(all.valueRate)} by value.`,
       `Merchant D holds ${percent(D.declineShare, 0)} of declined attempts, mostly for card details.`,
-      `Merchant B holds ${percent(B.declinedValueShare, 0)} of declined value, mostly for available balance.`,
+      `Merchant B holds ${percent(B.declinedValueShare, 0)} of declined value, mostly for available credit.`,
       `The plan starts with two projects at merchant D and one for automatic charges.`,
     ],
     source:
-      "Synthetic attempts, 52 weeks. Approval = approved attempts ÷ all attempts.",
+      "Fictional bank, 52 weeks. Approval rate = approved purchase attempts ÷ all purchase attempts.",
     notes:
       "Say the two problems in one breath: D by count, B by value. The rest of the deck explains why they need different answers.",
     sources: ["data", "model"],
@@ -102,8 +102,8 @@ export const slides = [
     title: "Counting attempts and counting money point to different problems",
     points: [
       `${count(all.declined)} declined attempts, worth ${money(all.declinedValue)}.`,
-      `By count, card details and available balance weigh almost the same.`,
-      `By value, available balance is ${percent(all.balanceValue / all.declinedValue, 0)} of the total.`,
+      `By count, card details and available credit weigh almost the same.`,
+      `By value, available credit is ${percent(all.creditValue / all.declinedValue, 0)} of the total.`,
       "A declined attempt is not a lost sale. Some customers try again and succeed.",
     ],
     source:
@@ -152,9 +152,9 @@ export const slides = [
     tag: "Beyond merchant D",
     minutes: 1.5,
     title:
-      "Available balance and risk checks need different, more careful answers",
+      "Available credit and risk checks need different, more careful answers",
     points: [
-      "Balance declines depend on timing, purchase size and customer choice.",
+      "Credit declines depend on the bill date, purchase size and customer choice.",
       "Risk declines can be correct. Start with confirmed outcomes.",
       "Split payment is a product concept, not an existing feature.",
     ],

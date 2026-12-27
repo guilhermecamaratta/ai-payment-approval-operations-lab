@@ -11,14 +11,14 @@ export const reasons = [
     text: "Saved or typed details are no longer valid",
   },
   {
-    id: "balance",
-    name: "Available balance",
+    id: "credit",
+    name: "Available credit",
     text: "The purchase is above what the customer can use now",
   },
   { id: "risk", name: "Risk checks", text: "The attempt looks unsafe" },
 ];
 
-// weekly: attempts per week · ticket: average value · details, balance, risk: decline rates
+// weekly: attempts per week · ticket: average value · details, credit, risk: decline rates
 export const merchants = [
   {
     id: "A",
@@ -28,7 +28,7 @@ export const merchants = [
     weekly: 2900,
     ticket: 46,
     details: 0.031,
-    balance: 0.056,
+    credit: 0.056,
     risk: 0.012,
   },
   {
@@ -39,7 +39,7 @@ export const merchants = [
     weekly: 540,
     ticket: 228,
     details: 0.026,
-    balance: 0.162,
+    credit: 0.162,
     risk: 0.034,
   },
   {
@@ -50,7 +50,7 @@ export const merchants = [
     weekly: 1700,
     ticket: 68,
     details: 0.017,
-    balance: 0.071,
+    credit: 0.071,
     risk: 0.011,
   },
   {
@@ -61,7 +61,7 @@ export const merchants = [
     weekly: 3300,
     ticket: 41,
     details: 0.082,
-    balance: 0.049,
+    credit: 0.049,
     risk: 0.006,
   },
   {
@@ -72,7 +72,7 @@ export const merchants = [
     weekly: 2100,
     ticket: 14,
     details: 0.034,
-    balance: 0.043,
+    credit: 0.043,
     risk: 0.016,
   },
   {
@@ -83,7 +83,7 @@ export const merchants = [
     weekly: 900,
     ticket: 37,
     details: 0.021,
-    balance: 0.052,
+    credit: 0.052,
     risk: 0.009,
   },
 ];
@@ -118,13 +118,13 @@ export function createAttempts() {
         merchant.weekly * season * (0.97 + random() * 0.06),
       );
       const details = draw(attempts, detailsRate(merchant, week));
-      const balance = draw(attempts, merchant.balance);
+      const credit = draw(attempts, merchant.credit);
       const risk = draw(attempts, merchant.risk);
-      const approved = attempts - details - balance - risk;
-      // Declines for balance happen on larger purchases than approvals.
+      const approved = attempts - details - credit - risk;
+      // Declines for available credit happen on larger purchases than approvals.
       const value = {
         details: Math.round(details * merchant.ticket),
-        balance: Math.round(balance * merchant.ticket * 1.32),
+        credit: Math.round(credit * merchant.ticket * 1.32),
         risk: Math.round(risk * merchant.ticket * 1.45),
         approved: Math.round(approved * merchant.ticket * 0.98),
       };
@@ -135,7 +135,7 @@ export function createAttempts() {
         attempts,
         approved,
         details,
-        balance,
+        credit,
         risk,
         value,
       });

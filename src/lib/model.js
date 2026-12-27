@@ -41,23 +41,23 @@ export function summarize(list = rows) {
     attempts: 0,
     approved: 0,
     details: 0,
-    balance: 0,
+    credit: 0,
     risk: 0,
     value: 0,
     approvedValue: 0,
     detailsValue: 0,
-    balanceValue: 0,
+    creditValue: 0,
     riskValue: 0,
   };
   for (const row of list) {
-    for (const key of ["attempts", "approved", "details", "balance", "risk"])
+    for (const key of ["attempts", "approved", "details", "credit", "risk"])
       t[key] += row[key];
     t.approvedValue += row.value.approved;
-    for (const key of ["details", "balance", "risk"])
+    for (const key of ["details", "credit", "risk"])
       t[`${key}Value`] += row.value[key];
   }
   const declined = t.attempts - t.approved;
-  const declinedValue = t.detailsValue + t.balanceValue + t.riskValue;
+  const declinedValue = t.detailsValue + t.creditValue + t.riskValue;
   const value = t.approvedValue + declinedValue;
   return {
     ...t,
@@ -68,7 +68,7 @@ export function summarize(list = rows) {
     valueRate: share(t.approvedValue, value),
     averageValue: share(value, t.attempts),
     detailsShare: share(t.details, t.attempts),
-    balanceShare: share(t.balance, t.attempts),
+    creditShare: share(t.credit, t.attempts),
     riskShare: share(t.risk, t.attempts),
   };
 }
@@ -129,7 +129,7 @@ export const BASELINE_WEEKS = 24;
 export const metrics = [
   { id: "approved", name: "Approval rate", direction: "down" },
   { id: "details", name: "Card details", direction: "up" },
-  { id: "balance", name: "Available balance", direction: "up" },
+  { id: "credit", name: "Available credit", direction: "up" },
   { id: "risk", name: "Risk checks", direction: "up" },
 ];
 export function controlChart(merchant = "D", metric = "approved") {
@@ -188,7 +188,7 @@ export function monitoringBoard(week = WEEKS) {
       change: recent.approvalRate - chart.center,
       status: chart.weeks[week - 1].status,
       declinedValue: recent.declinedValue,
-      balanceDeclines: recent.balance,
+      creditDeclines: recent.credit,
     };
   });
 }
@@ -197,7 +197,7 @@ export function monitoringBoard(week = WEEKS) {
 export const scenarioDefaults = {
   coverage: 60,
   details: 45,
-  balance: 15,
+  credit: 15,
   risk: 0,
 };
 export function preventionScenario(input = {}, list = rows) {
@@ -252,7 +252,7 @@ const definitions = [
   },
   {
     id: "timing",
-    name: "Charge again when funds are likely",
+    name: "Charge again when credit is free",
     merchant: "A and D",
     term: "short",
     effort: 3,
@@ -272,7 +272,7 @@ const definitions = [
   },
   {
     id: "reminder",
-    name: "Low balance reminders",
+    name: "Low credit reminders",
     merchant: "C, E and F",
     term: "medium",
     effort: 2,
@@ -311,9 +311,9 @@ export function projects() {
       attempts: d.details - excess,
       value: (d.details - excess) * ticket,
     },
-    timing: of(["A", "D"], "balance"),
-    split: of(["B"], "balance"),
-    reminder: of(["C", "E", "F"], "balance"),
+    timing: of(["A", "D"], "credit"),
+    split: of(["B"], "credit"),
+    reminder: of(["C", "E", "F"], "credit"),
     rules: of(["A", "B", "C", "D", "E", "F"], "risk"),
   };
   const total = summarize();

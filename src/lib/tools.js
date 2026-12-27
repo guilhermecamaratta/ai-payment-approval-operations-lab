@@ -47,7 +47,7 @@ export const toolkit = createToolkit([
         approvalByValue: round(s.valueRate),
         declines: s.declined,
         cardDetailsShare: round(s.details / s.declined),
-        availableBalanceShare: round(s.balance / s.declined),
+        availableCreditShare: round(s.credit / s.declined),
         riskChecksShare: round(s.risk / s.declined),
         ...(found
           ? {}
@@ -96,10 +96,10 @@ export const toolkit = createToolkit([
       {
         coverage: percentArg("Share of eligible declines the action reaches"),
         details: percentArg("Success rate on card-details declines"),
-        balance: percentArg("Success rate on available-balance declines"),
+        credit: percentArg("Success rate on available-credit declines"),
         merchant: merchantArg,
       },
-      ["coverage", "details", "balance", "merchant"],
+      ["coverage", "details", "credit", "merchant"],
     ),
     run({ merchant, ...rates }) {
       const r = preventionScenario({ ...rates, risk: 0 }, select({ merchant }));

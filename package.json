@@ -1,9 +1,9 @@
 {
   "name": "ai-payment-approval-operations-lab",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "Personal product study: payment approval diagnosis, merchant segmentation, decline prevention scenarios, a weekly monitoring prototype and a bounded AI analyst. Synthetic data only.",
+  "description": "Product study for a fictional digital bank: why credit card purchases are declined and how to raise the approval rate safely. Interactive presentation, lab, weekly monitoring and AI analyst. Synthetic data only.",
   "author": "Guilherme Camaratta",
   "repository": {
     "type": "git",
